@@ -64,6 +64,20 @@ def try_consolidate(entry_list, entry_type):
 def consolidate_all(entry_list):
     for entry_type in ENTRY_TYPES:
         entry_list = try_consolidate(entry_list, entry_type)
+
+    for entry in entry_list:
+        entry['dropRates'] = dict(
+            # sort decreasing by drop rate
+            sorted(
+                # remove ITEM_ prefix
+                map(lambda x: (x[0][5:], x[1]),
+                    # remove ITEM_NONE
+                    filter(lambda x: x[0] != 'ITEM_NONE',
+                        entry['dropRates'].items()
+                    )
+                ), key=lambda x: x[1], reverse=True
+            )
+        )
     return entry_list
 
 def process_consolidate():
@@ -76,6 +90,7 @@ def process_consolidate():
         by_special_item_id[d].append(entry)
     
     processed = {sp_item_id: consolidate_all(entry_list) for sp_item_id, entry_list in by_special_item_id.items()}
+
 
     with open('by_special_item_id.json', 'w') as f:
         json.dump(processed,f, indent=2)
@@ -100,16 +115,13 @@ def process_markdown():
                 if len(entry_list) > 0:
                     subtitle = ', '.join((texts[t][entry[t]] for t in ENTRY_TYPES if t in entry))
                     f.write(f"### {subtitle}\n")
-                if entry['dropRates'].get('ITEM_NONE') == 100:
+                if len(entry['dropRates']) == 0:
                     f.write("No drop\n\n")
                 else:
                     f.write("| Item | Chance |\n")
                     f.write("|---|---|\n")
-                    # sort drops and don't show ITEM_NONE
-                    sorted_drops = sorted(filter(lambda x: x[0] != 'ITEM_NONE', entry['dropRates'].items()), key=lambda x: x[1], reverse=True)
-                    for item, chance in sorted_drops:
-                        # remove ITEM_ prefix
-                        f.write(f"| {item[5:]} | {chance}% |\n")
+                    for item, chance in entry['dropRates'].items():
+                        f.write(f"| {item} | {chance}% |\n")
                     f.write("\n")
 
 process_markdown()
