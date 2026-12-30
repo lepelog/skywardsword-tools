@@ -1550,6 +1550,14 @@ TBox:
     mask: 0x7FF
     shift: 0
     bitfield_name: params2
+  is_dug_out:
+    mask: 1
+    shift: 8
+    bitfield_name: anglex
+  tbox_groupidx:
+    mask: 0xF
+    shift: 0xA
+    bitfield_name: anglex
 DNight:
   sleep_storyfid:
     mask: 0x7FF
